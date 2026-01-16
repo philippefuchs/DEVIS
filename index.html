@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grospiron - Devis Transport d'Œuvres d'Art</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<style>
+    /* Settings Tabs */
+    .settings-tabs {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 0;
+    }
+
+    .tab-btn {
+        background: none;
+        border: none;
+        padding: 0.75rem 1rem;
+        font-family: inherit;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+        color: var(--primary-color);
+    }
+
+    .tab-btn.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+    }
+
+    .settings-tab-content {
+        display: none;
+    }
+
+    .settings-tab-content.active {
+        display: block;
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+</style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="8" fill="url(#gradient)" />
+                        <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#667eea" />
+                                <stop offset="100%" stop-color="#764ba2" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="logo-text">Grospiron Devis</span>
+                </div>
+                <nav class="nav">
+                    <a href="#" class="nav-link active" id="nav-dashboard" onclick="app.showView('dashboard')">Tableau
+                        de bord</a>
+                    <a href="rfp-response.html" class="nav-link">Appels d'Offres</a>
+                    <a href="#" class="nav-link" id="nav-settings" onclick="app.showView('settings')">Paramètres</a>
+                </nav>
+                <div class="user-menu">
+                    <div class="user-avatar">JD</div>
+                    <span class="user-name">Jean Dupont</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view active">
+                <div class="page-header">
+                    <h1 class="page-title">Tableau de bord</h1>
+                    <div style="display: flex; gap: var(--spacing-md);">
+                        <a href="rfp-response.html" class="btn btn-secondary">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path
+                                    d="M16 4H4C2.89543 4 2 4.89543 2 6V16C2 17.1046 2.89543 18 4 18H16C17.1046 18 18 17.1046 18 16V6C18 4.89543 17.1046 4 16 4Z"
+                                    stroke="currentColor" stroke-width="2" />
+                                <path d="M6 10H14M6 14H10" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" />
+                            </svg>
+                            Importer Appel d'Offres
+                        </a>
+                        <button class="btn btn-primary" onclick="app.createNewQuote()">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" />
+                            </svg>
+                            Nouveau devis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPIs -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M9 11L12 14L22 4M21 12V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5C3 3.89543 3.89543 3 5 3H16"
+                                    stroke="white" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Devis ce mois</div>
+                            <div class="kpi-value">23</div>
+                            <div class="kpi-trend positive">+12% vs mois dernier</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M12 8V12L15 15M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                                    stroke="white" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">En attente</div>
+                            <div class="kpi-value">8</div>
+                            <div class="kpi-trend neutral">Validation requise</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"
+                                    stroke="white" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Validés ce mois</div>
+                            <div class="kpi-value">15</div>
+                            <div class="kpi-trend positive">Taux: 65%</div>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path
+                                    d="M12 2V6M12 18V22M6 12H2M22 12H18M19.07 4.93L16.24 7.76M7.76 16.24L4.93 19.07M19.07 19.07L16.24 16.24M7.76 7.76L4.93 4.93"
+                                    stroke="white" stroke-width="2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">CA YTD</div>
+                            <div class="kpi-value">450k€</div>
+                            <div class="kpi-trend positive">+18% vs N-1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Quotes -->
+                <div class="section">
+                    <h2 class="section-title">Devis récents</h2>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>N° Devis</th>
+                                    <th>Client</th>
+                                    <th>Montant</th>
+                                    <th>Statut</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quotes-list">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Project View -->
+            <div id="create-project-view" class="view">
+                <div class="page-header">
+                    <button class="btn btn-ghost" onclick="app.showView('dashboard')">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Retour
+                    </button>
+                    <h1 class="page-title">Nouveau devis</h1>
+                </div>
+
+                <!-- Progress Steps -->
+                <div class="progress-steps">
+                    <div class="step active" data-step="1">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Projet</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="2">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Œuvres</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Conditionnement</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="4">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Transport</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="5">
+                        <div class="step-number">5</div>
+                        <div class="step-label">Réglementation</div>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step" data-step="6">
+                        <div class="step-number">6</div>
+                        <div class="step-label">Tarification</div>
+                    </div>
+                </div>
+
+                <!-- Form Container -->
+                <div class="form-container">
+                    <!-- Step 1: Project Info -->
+                    <div class="form-step active" data-step="1">
+                        <div class="card">
+                            <h3 class="card-title">Informations générales</h3>
+                            <div class="form-grid">
+                                <div class="form-group full-width">
+                                    <input type="text" class="form-input" value="DEVIS-2026-0043" readonly>
+                                    <span class="form-hint">Généré automatiquement</span>
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label class="form-label required">Client</label>
+                                    <input type="text" class="form-input" id="client-name"
+                                        placeholder="Nom du client...">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Musée prêteur</label>
+                                    <select class="form-input" id="musee-preteur"
+                                        onchange="app.toggleCustomMuseum('preteur')">
+                                        <option value="">Chargement des musées...</option>
+                                    </select>
+                                    <input type="text" class="form-input" id="custom-musee-preteur"
+                                        placeholder="Nom du musée..." style="display: none; margin-top: 0.5rem;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Musée emprunteur</label>
+                                    <select class="form-input" id="musee-emprunteur"
+                                        onchange="app.toggleCustomMuseum('emprunteur')">
+                                        <option value="">Chargement des musées...</option>
+                                    </select>
+                                    <input type="text" class="form-input" id="custom-musee-emprunteur"
+                                        placeholder="Nom du musée..." style="display: none; margin-top: 0.5rem;">
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label class="form-label required">Type d'exposition</label>
+                                    <div class="radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" name="expo-type" value="temporaire" checked>
+                                            <span>Temporaire</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="expo-type" value="permanente">
+                                            <span>Permanente</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="expo-type" value="itinerante">
+                                            <span>Itinérante</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="card-title">Dates clés</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label required">Date départ</label>
+                                    <input type="date" class="form-input" id="date-depart">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Installation exposition</label>
+                                    <input type="date" class="form-input" id="date-installation">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Fin exposition</label>
+                                    <input type="date" class="form-input" id="date-fin">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label required">Date retour</label>
+                                    <input type="date" class="form-input" id="date-retour">
+                                </div>
+                            </div>
+                            <div class="alert alert-warning" id="date-warning" style="display: none;">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path
+                                        d="M10 6V10M10 14H10.01M19 10C19 14.9706 14.9706 19 10 19C5.02944 19 1 14.9706 1 10C1 5.02944 5.02944 1 10 1C14.9706 1 19 5.02944 19 10Z"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                                </svg>
+                                <span>Délai court (< 30 jours) : prévoir urgence fabrication</span>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-secondary">Enregistrer brouillon</button>
+                            <button class="btn btn-primary" onclick="app.nextStep()">
+                                Suivant
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Artworks (will be populated by JS) -->
+                    <div class="form-step" data-step="2">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Œuvres à transporter</h3>
+                                <button class="btn btn-primary" onclick="app.addArtwork()">
+                                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                        <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" />
+                                    </svg>
+                                    Ajouter œuvre
+                                </button>
+                            </div>
+                            <div id="artworks-list" class="artworks-list">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-ghost" onclick="app.prevStep()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Précédent
+                            </button>
+                            <button class="btn btn-primary" onclick="app.nextStep()">
+                                Suivant
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Conditionnement -->
+                    <div class="form-step" data-step="3">
+                        <div class="card">
+                            <h3 class="card-title">Solutions de Conditionnement</h3>
+                            <div id="packaging-recommendations" class="artworks-list">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-ghost" onclick="app.prevStep()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Précédent
+                            </button>
+                            <button class="btn btn-primary" onclick="app.nextStep()">
+                                Suivant
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Transport -->
+                    <div class="form-step" data-step="4">
+                        <div class="card">
+                            <h3 class="card-title">Logistique et Transport</h3>
+                            <div id="transport-details">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-ghost" onclick="app.prevStep()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Précédent
+                            </button>
+                            <button class="btn btn-primary" onclick="app.nextStep()">
+                                Suivant
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Réglementation -->
+                    <div class="form-step" data-step="5">
+                        <div class="card">
+                            <h3 class="card-title">Conformité et Réglementation</h3>
+                            <div id="regulatory-results">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-ghost" onclick="app.prevStep()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Précédent
+                            </button>
+                            <button class="btn btn-primary" onclick="app.nextStep()">
+                                Suivant
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 6: Tarification -->
+                    <div class="form-step" data-step="6">
+                        <div class="card">
+                            <h3 class="card-title">Récapitulatif et Tarification</h3>
+                            <div id="pricing-summary">
+                                <!-- Will be populated by JS -->
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-ghost" onclick="app.prevStep()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Précédent
+                            </button>
+                            <button class="btn btn-primary" onclick="app.finishQuote()">
+                                Finaliser et Envoyer
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setting View -->
+        <div id="settings-view" class="view">
+            <div class="page-header">
+                <h1 class="page-title">Fiche Paramétrage Colisage</h1>
+                <div class="settings-tabs">
+                    <button class="tab-btn active" onclick="app.switchSettingsTab('packaging')">Conditionnement</button>
+                    <button class="tab-btn" onclick="app.switchSettingsTab('transport')">Transport & Main
+                        d'œuvre</button>
+                </div>
+
+                <!-- Tab: Conditionnement -->
+                <div id="settings-tab-packaging" class="settings-tab-content active">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Types de Conditionnement</h3>
+                            <button class="btn btn-primary btn-sm" onclick="app.showPackagingTypeModal()">
+                                <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Ajouter
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Description</th>
+                                        <th>Spécificités</th>
+                                        <th>Coût de base (€)</th>
+                                        <th>Multiplier (€/m³)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="packaging-settings-table">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Transport -->
+                <div id="settings-tab-transport" class="settings-tab-content">
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <div class="card-header">
+                            <h3 class="card-title">Véhicules de Transport</h3>
+                            <button class="btn btn-primary btn-sm" onclick="app.showVehicleModal()">
+                                <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" />
+                                </svg>
+                                Ajouter
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Véhicule</th>
+                                        <th>Capacité (m³)</th>
+                                        <th>Tarif (€/km)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vehicle-settings-table">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title" style="margin-bottom: 0;">Main d'œuvre (Tarifs Journaliers)</h3>
+                            <button class="btn btn-primary btn-sm" onclick="app.showPersonnelModal()">+ Ajouter</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Tarif (€/j)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="personnel-settings-table">
+                                    <!-- Will be populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </main>
+
+    <!-- Auto-save indicator -->
+    <div class="autosave-indicator" id="autosave">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>Sauvegarde automatique</span>
+    </div>
+
+    <!-- Demo PDF Button -->
+    <button class="demo-pdf-btn" onclick="generateDemoPDF()" title="Générer un devis PDF de démonstration">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path
+                d="M6 2H14L18 6V16C18 17.1046 17.1046 18 16 18H4C2.89543 18 2 17.1046 2 16V4C2 2.89543 2.89543 2 4 2H6Z"
+                stroke="currentColor" stroke-width="2" />
+            <path d="M6 10H14M6 14H10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span>Démo PDF</span>
+    </button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="api-service.js"></script>
+    <script src="app.js"></script>
+    <script src="pdf-generator.js"></script>
+    <!-- Artwork Modal -->
+    <div class="modal-overlay" id="artwork-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Détails de l'œuvre</h3>
+                <button class="btn btn-ghost" onclick="app.closeArtworkModal()" style="padding: 5px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Search Layout -->
+                <div
+                    style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                    <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                            <path
+                                d="M9 17C13.4183 17 17 13.4183 17 9C17 4.58172 13.4183 1 9 1C4.58172 1 1 4.58172 1 9C1 13.4183 4.58172 17 9 17Z"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M19 19L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        Base de données Joconde (Musées de France)
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="text" class="form-input" id="joconde-search"
+                            placeholder="Rechercher (ex: 'Monet', 'Vase', 'Epee')..."
+                            onkeypress="if(event.key === 'Enter') app.searchJoconde()">
+                        <button class="btn btn-primary btn-sm" onclick="app.searchJoconde()">Rechercher</button>
+                    </div>
+                    <div id="joconde-results"
+                        style="display: none; margin-top: 0.5rem; max-height: 200px; overflow-y: auto; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                    </div>
+                </div>
+
+                <form id="artwork-form">
+                    <input type="hidden" id="modal-artwork-id">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label required">Titre de l'œuvre</label>
+                            <input type="text" class="form-input" id="modal-artwork-title" required
+                                placeholder="ex: La Joconde">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Artiste</label>
+                            <input type="text" class="form-input" id="modal-artwork-artist"
+                                placeholder="ex: Léonard de Vinci">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Hauteur (cm)</label>
+                            <input type="number" class="form-input" id="modal-artwork-h" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Largeur (cm)</label>
+                            <input type="number" class="form-input" id="modal-artwork-w" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Profondeur (cm)</label>
+                            <input type="number" class="form-input" id="modal-artwork-d" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Poids (kg)</label>
+                            <input type="number" class="form-input" id="modal-artwork-weight" min="0" value="0">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label required">Valeur d'assurance (€)</label>
+                            <input type="number" class="form-input" id="modal-artwork-value" required min="0">
+                        </div>
+                        <div class="form-group full-width">
+                            <div style="display: flex; gap: 2rem; margin-top: 1rem;">
+                                <label class="radio-label">
+                                    <input type="checkbox" id="modal-artwork-fragile"
+                                        style="width: 20px; height: 20px;">
+                                    <span>⚠️ Fragile</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="checkbox" id="modal-artwork-cites" style="width: 20px; height: 20px;">
+                                    <span>🌍 CITES</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeArtworkModal()">Annuler</button>
+                <button class="btn btn-primary" onclick="app.saveArtwork()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Packaging Type Modal -->
+    <div class="modal-overlay" id="packaging-type-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Paramétrage Conditionnement</h3>
+                <button class="btn btn-ghost" onclick="app.closePackagingTypeModal()" style="padding: 5px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="packaging-type-form">
+                    <input type="hidden" id="modal-pt-id">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label required">Nom du type</label>
+                            <input type="text" class="form-input" id="modal-pt-label" required
+                                placeholder="ex: Caisse Double Caisse">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-input" id="modal-pt-description"
+                                placeholder="ex: Pour œuvres fragiles ou > 100k€">
+                        </div>
+                        <div class="form-group full-width">
+                            <div style="display: flex; gap: 2rem; margin-bottom: 1rem;">
+                                <label class="radio-label">
+                                    <input type="checkbox" id="modal-pt-isothermal" style="width: 20px; height: 20px;">
+                                    <span>🌡️ Isotherme</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="checkbox" id="modal-pt-soft" style="width: 20px; height: 20px;">
+                                    <span>☁️ Tamponnage (Soft)</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Coût de base (€)</label>
+                            <input type="number" class="form-input" id="modal-pt-base" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Multiplier (€/m³)</label>
+                            <input type="number" class="form-input" id="modal-pt-multiplier" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Épaisseur Mousse (mm)</label>
+                            <input type="number" class="form-input" id="modal-pt-padding" min="0"
+                                placeholder="Automatique">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label">Matériaux (séparés par virgule)</label>
+                            <textarea class="form-input" id="modal-pt-materials" rows="2"
+                                placeholder="ex: Bois contreplaqué, Mousse PE, Papier de soie"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closePackagingTypeModal()">Annuler</button>
+                <button class="btn btn-primary" onclick="app.savePackagingType()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Modal -->
+    <div class="modal-overlay" id="vehicle-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Véhicule de Transport</h3>
+                <button class="btn btn-ghost" onclick="app.closeVehicleModal()" style="padding: 5px;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="vehicle-form">
+                    <input type="hidden" id="modal-vehicle-id">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label required">Nom du véhicule</label>
+                            <input type="text" class="form-input" id="modal-vehicle-type" required
+                                placeholder="ex: Camion 20m3">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Capacité (m³)</label>
+                            <input type="number" class="form-input" id="modal-vehicle-capacity" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label required">Tarif (€/km)</label>
+                            <input type="number" class="form-input" id="modal-vehicle-rate" required min="0" step="0.1">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeVehicleModal()">Annuler</button>
+                <button class="btn btn-primary" onclick="app.saveVehicle()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script src="rfp-analyzer.js"></script>
+    <script src="rfp-response-generator.js"></script>
+    <script src="rfp-app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réponse aux Appels d'Offres - Grospiron</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .rfp-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 200px;
+            position: relative;
+        }
+
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+            z-index: 2;
+        }
+
+        .step-item.active .step-circle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .step-item.completed .step-circle {
+            background: #10b981;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-align: center;
+        }
+
+        .step-item.active .step-label {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .step-line {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            right: -50%;
+            height: 2px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+
+        .step-item:last-child .step-line {
+            display: none;
+        }
+
+        .rfp-section {
+            display: none;
+        }
+
+        .rfp-section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .upload-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 1rem;
+            padding: 3rem;
+            text-align: center;
+            background: #f9fafb;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .analysis-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .confidence-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .confidence-high {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+        }
+
+        .confidence-medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+        }
+
+        .confidence-low {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+
+        .question-card {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-required {
+            border-left-color: #ef4444;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-marker {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                        <rect width="40" height="40" rx="8" fill="url(#gradient)" />
+                        <path d="M12 20L18 26L28 14" stroke="white" stroke-width="3" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#667eea" />
+                                <stop offset="100%" stop-color="#764ba2" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="logo-text">Réponse aux Appels d'Offres</span>
+                </div>
+                <a href="index.html" class="btn btn-ghost">← Retour au prototype</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="rfp-container">
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step-item active" data-step="1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Récupération</div>
+                <div class="step-line"></div>
+            </div>
+            <div class="step-item" data-step="2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Analyse</div>
+                <div class="step-line"></div>
+            </div>
+            <div class="step-item" data-step="3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Questions</div>
+                <div class="step-line"></div>
+            </div>
+            <div class="step-item" data-step="4">
+                <div class="step-circle">4</div>
+                <div class="step-label">Devis</div>
+            </div>
+        </div>
+
+        <!-- Step 1: Upload RFP -->
+        <div class="rfp-section active" data-step="1">
+            <div class="card">
+                <h2 class="card-title">📄 Récupération de l'Appel d'Offres</h2>
+
+                <div class="upload-zone" id="upload-zone">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="margin: 0 auto 1rem;">
+                        <path d="M32 8V40M32 40L20 28M32 40L44 28" stroke="#667eea" stroke-width="4"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M8 48V52C8 54.2091 9.79086 56 12 56H52C54.2091 56 56 54.2091 56 52V48" stroke="#667eea"
+                            stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                    <h3 style="margin-bottom: 0.5rem; color: #1f2937;">Glissez-déposez votre appel d'offres</h3>
+                    <p style="color: #6b7280; margin-bottom: 1.5rem;">ou cliquez pour sélectionner un fichier</p>
+                    <input type="file" id="file-input" accept=".pdf,.doc,.docx,.txt" style="display: none;">
+                    <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+                        Parcourir les fichiers
+                    </button>
+                    <p style="margin-top: 1rem; font-size: 0.875rem; color: #9ca3af;">
+                        Formats acceptés : PDF, Word, Texte
+                    </p>
+                </div>
+
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #f9fafb; border-radius: 0.5rem;">
+                    <h4 style="margin-bottom: 1rem; color: #1f2937;">Ou collez le texte directement :</h4>
+                    <textarea id="rfp-text" class="form-input" rows="10"
+                        placeholder="Collez ici le contenu de votre appel d'offres..."></textarea>
+                </div>
+
+                <div class="form-actions" style="margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="rfpApp.analyzeRFP()">
+                        Analyser l'appel d'offres
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Analysis Results -->
+        <div class="rfp-section" data-step="2">
+            <div class="card">
+                <h2 class="card-title">🔍 Résultats de l'Analyse</h2>
+
+                <div id="analysis-results">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+
+                <div class="form-actions" style="margin-top: 2rem;">
+                    <button class="btn btn-ghost" onclick="rfpApp.previousStep()">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Précédent
+                    </button>
+                    <button class="btn btn-primary" onclick="rfpApp.nextStep()">
+                        Répondre aux questions
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Questions -->
+        <div class="rfp-section" data-step="3">
+            <div class="card">
+                <h2 class="card-title">❓ Questions Complémentaires</h2>
+                <p style="color: #6b7280; margin-bottom: 2rem;">
+                    Veuillez répondre aux questions suivantes pour affiner notre compréhension de vos besoins.
+                </p>
+
+                <div id="questions-container">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+
+                <div class="form-actions" style="margin-top: 2rem;">
+                    <button class="btn btn-ghost" onclick="rfpApp.previousStep()">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Précédent
+                    </button>
+                    <button class="btn btn-primary" onclick="rfpApp.generateQuote()">
+                        Générer le devis
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M8 4L14 10L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Quote Generation -->
+        <div class="rfp-section" data-step="4">
+            <div class="card">
+                <h2 class="card-title">✅ Proposition Générée</h2>
+
+                <div id="quote-preview">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+
+                <div class="form-actions" style="margin-top: 2rem;">
+                    <button class="btn btn-ghost" onclick="rfpApp.previousStep()">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M12 4L6 10L12 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Modifier les réponses
+                    </button>
+                    <button class="btn btn-secondary" onclick="rfpApp.exportResponse()">
+                        Exporter en PDF
+                    </button>
+                    <button class="btn btn-primary" onclick="rfpApp.createFullQuote()">
+                        Créer le devis complet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="rfp-analyzer.js"></script>
+    <script src="rfp-app.js"></script>
+</body>
+
+</html>
